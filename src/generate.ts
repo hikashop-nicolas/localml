@@ -3,6 +3,7 @@
 // with the final text. A run can be cancelled (drops the worker). Mirrors runTranslate.
 import { genModel, TASK_MODEL, type GenTask, type GenProgress } from "./gen-backend";
 import { afterConsent, MODEL_HOSTS } from "./consent";
+import { mlWorker } from "./ml-worker";
 
 export {
   GEN_MODELS,
@@ -81,7 +82,7 @@ function startGenerate(input: string, opts: GenerateOptions, cb: GenerateCallbac
   const done = new Promise<{ text: string; stopped: boolean }>((resolve, reject) => {
     /** One attempt in its own worker; `device` undefined lets the worker pick WebGPU when it can. */
     const attempt = (device: "webgpu" | "wasm" | undefined): void => {
-      const w = new Worker(new URL("./generate.worker.ts", import.meta.url), { type: "module" });
+      const w = mlWorker("generate");
       worker = w;
       let ranOn: "webgpu" | "wasm" | undefined;
       const fail = (message: string): void => {

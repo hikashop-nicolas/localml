@@ -1,4 +1,4 @@
-// Shared helpers for the transformers.js workers (whisper + translate). These modules are
+// Shared helpers for the tasks of ml.worker.ts. These modules are
 // only ever imported into a Worker, so `self` here is the importing worker's global scope.
 
 type ProgressEvent = { status?: string; name?: string; progress?: number; file?: string; loaded?: number; total?: number };

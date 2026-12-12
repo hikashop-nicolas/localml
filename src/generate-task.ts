@@ -1,8 +1,8 @@
-// Text-generation worker: runs a summarizer (encoder-decoder) or a small instruction-tuned
+// Text-generation task of ml.worker.ts: runs a summarizer (encoder-decoder) or a small instruction-tuned
 // chat model (causal) off the main thread via transformers.js, streaming the output token by
 // token. Talks to generate.ts via messages. WebGPU with a WASM fallback, like the translator.
 import { pipeline, TextStreamer, env } from "@huggingface/transformers";
-import { post, onMessage, hasWebGpu, downloadProgress } from "./worker-common";
+import { post, hasWebGpu, downloadProgress } from "./worker-common";
 import { buildMessages, capFor, cleanReply, genModel, type DtypeSpec, type GenTask } from "./gen-backend";
 
 env.allowLocalModels = false;
@@ -59,7 +59,8 @@ function tokenCount(pipe: Pipe, text: string): number {
   return Math.ceil(text.length / 4);
 }
 
-onMessage(async (e: MessageEvent) => {
+/** The message handler ml.worker.ts installs for this task. */
+export const handleGenerate = async (e: MessageEvent): Promise<void> => {
   const msg = e.data as { type: string };
   if (msg.type !== "run") return;
   const run = e.data as RunMsg;
@@ -134,4 +135,4 @@ onMessage(async (e: MessageEvent) => {
   } catch (err) {
     post({ type: "error", message: err instanceof Error ? err.message : String(err) });
   }
-});
+};

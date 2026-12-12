@@ -25,6 +25,10 @@
       "types": "./dist/consent.d.ts",
       "import": "./dist/consent.js"
     },
+    "./ml-worker": {
+      "types": "./dist/ml-worker.d.ts",
+      "import": "./dist/ml-worker.js"
+    },
     "./files": {
       "types": "./dist/files.d.ts",
       "import": "./dist/files.js"

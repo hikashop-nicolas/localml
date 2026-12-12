@@ -1,8 +1,8 @@
-// Text-translation worker: runs a translation model (m2m100 / NLLB) off the main thread via
+// Text-translation task of ml.worker.ts: runs a translation model (m2m100 / NLLB) off the main thread via
 // transformers.js, downloading and caching it, and translates an array of subtitle texts
 // from a source language to a target language. Talks to translate.ts via messages.
 import { pipeline, env } from "@huggingface/transformers";
-import { post, onMessage, hasWebGpu, downloadProgress } from "./worker-common";
+import { post, hasWebGpu, downloadProgress } from "./worker-common";
 
 env.allowLocalModels = false;
 
@@ -40,7 +40,8 @@ async function getTranslator(model: string, device: "webgpu" | "wasm", dtypeSpec
   return fn;
 }
 
-onMessage(async (e: MessageEvent) => {
+/** The message handler ml.worker.ts installs for this task. */
+export const handleTranslate = async (e: MessageEvent): Promise<void> => {
   const msg = e.data as { type: "run" | "pause" | "resume" | "stop" };
   if (msg.type === "pause") {
     paused = true;
@@ -134,4 +135,4 @@ onMessage(async (e: MessageEvent) => {
   } catch (err) {
     post({ type: "error", message: err instanceof Error ? err.message : String(err) });
   }
-});
+};

@@ -4,6 +4,7 @@
 // resumed and stopped so the editor can drive it as a live background job.
 import { translateModel, mtLangCode, type TranscribeProgress } from "./backend";
 import { afterConsent, MODEL_HOSTS } from "./consent";
+import { mlWorker } from "./ml-worker";
 
 // Re-export the catalog so `localml/translate` is a single, complete entry point: consumers
 // build language/model pickers from these without importing internal paths.
@@ -59,7 +60,7 @@ export function runTranslate(texts: string[], opts: TranslateOptions, cb: Transl
 function startTranslate(texts: string[], opts: TranslateOptions, cb: TranslateCallbacks): TranslateRun {
   const info = translateModel(opts.model);
   const scheme = info?.scheme ?? "iso";
-  const worker = new Worker(new URL("./translate.worker.ts", import.meta.url), { type: "module" });
+  const worker = mlWorker("translate");
 
   const done = new Promise<{ stopped: boolean }>((resolve, reject) => {
     worker.onmessage = (e: MessageEvent) => {
